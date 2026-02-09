@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WorkFlow - 업무 타이머 & 투두리스트</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"/>
+        <polyline points="12 6 12 12 16 14"/>
+      </svg>
+      <span>WorkFlow</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" data-page="dashboard">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="7" height="7" rx="1"/>
+          <rect x="14" y="3" width="7" height="7" rx="1"/>
+          <rect x="3" y="14" width="7" height="7" rx="1"/>
+          <rect x="14" y="14" width="7" height="7" rx="1"/>
+        </svg>
+        <span>대시보드</span>
+      </a>
+      <a href="#" class="nav-item" data-page="tasks">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 11l3 3L22 4"/>
+          <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>
+        </svg>
+        <span>업무 관리</span>
+      </a>
+      <a href="#" class="nav-item" data-page="timer">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <polyline points="12 6 12 12 16 14"/>
+        </svg>
+        <span>타이머</span>
+      </a>
+      <a href="#" class="nav-item" data-page="timeline">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="12" y1="20" x2="12" y2="4"/>
+          <polyline points="6 10 12 4 18 10"/>
+          <line x1="4" y1="20" x2="20" y2="20"/>
+        </svg>
+        <span>타임라인</span>
+      </a>
+      <a href="#" class="nav-item" data-page="settings">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>
+        </svg>
+        <span>설정</span>
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sound-toggle" id="soundToggle" title="알림 소리 ON/OFF">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="soundOnIcon">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+          <path d="M19.07 4.93a10 10 0 010 14.14M15.54 8.46a5 5 0 010 7.07"/>
+        </svg>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="soundOffIcon" style="display:none">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+          <line x1="23" y1="9" x2="17" y2="15"/>
+          <line x1="17" y1="9" x2="23" y2="15"/>
+        </svg>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-left">
+        <button class="menu-toggle" id="menuToggle">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="12" x2="21" y2="12"/>
+            <line x1="3" y1="6" x2="21" y2="6"/>
+            <line x1="3" y1="18" x2="21" y2="18"/>
+          </svg>
+        </button>
+        <div class="header-greeting">
+          <h1>안녕하세요! <span id="userName">User</span></h1>
+          <p>오늘의 업무 현황입니다</p>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="current-cycle" id="headerCycle">
+          <span class="cycle-badge main-badge">대기중</span>
+        </div>
+        <div class="header-date" id="headerDate"></div>
+        <div class="user-avatar">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+        </div>
+      </div>
+    </header>
+
+    <!-- Dashboard Page -->
+    <section class="page active" id="page-dashboard">
+      <!-- Stats Cards -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-header">
+            <span class="stat-label">전체 업무</span>
+            <div class="stat-icon total">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/>
+                <rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>
+              </svg>
+            </div>
+          </div>
+          <div class="stat-value" id="statTotal">0</div>
+          <div class="stat-change positive" id="statTotalChange">오늘 등록된 업무</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-header">
+            <span class="stat-label">완료된 업무</span>
+            <div class="stat-icon completed">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 11.08V12a10 10 0 11-5.93-9.14"/>
+                <polyline points="22 4 12 14.01 9 11.01"/>
+              </svg>
+            </div>
+          </div>
+          <div class="stat-value" id="statCompleted">0</div>
+          <div class="stat-change positive" id="statCompletedChange">완료율 0%</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-header">
+            <span class="stat-label">총 집중 시간</span>
+            <div class="stat-icon focus">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <polyline points="12 6 12 12 16 14"/>
+              </svg>
+            </div>
+          </div>
+          <div class="stat-value" id="statFocusTime">0분</div>
+          <div class="stat-change" id="statFocusChange">오늘 집중한 시간</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-header">
+            <span class="stat-label">완료 사이클</span>
+            <div class="stat-icon cycles">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="23 4 23 10 17 10"/>
+                <polyline points="1 20 1 14 7 14"/>
+                <path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/>
+              </svg>
+            </div>
+          </div>
+          <div class="stat-value" id="statCycles">0</div>
+          <div class="stat-change" id="statCycleChange">메인→서브→휴식</div>
+        </div>
+      </div>
+
+      <!-- Main Content Grid -->
+      <div class="dashboard-grid">
+        <!-- Timer Widget -->
+        <div class="card timer-widget">
+          <div class="card-header">
+            <h3>현재 타이머</h3>
+            <div class="timer-phase-badges">
+              <span class="phase-badge" data-phase="main" id="dashPhaseMain">메인 40분</span>
+              <span class="phase-badge" data-phase="sub" id="dashPhaseSub">서브 10분</span>
+              <span class="phase-badge" data-phase="break" id="dashPhaseBreak">휴식 10분</span>
+            </div>
+          </div>
+          <div class="timer-display-mini">
+            <div class="timer-ring-container-mini">
+              <svg class="timer-ring-mini" viewBox="0 0 120 120">
+                <circle class="timer-ring-bg-mini" cx="60" cy="60" r="52"/>
+                <circle class="timer-ring-progress-mini" id="dashTimerRing" cx="60" cy="60" r="52"
+                  stroke-dasharray="326.73" stroke-dashoffset="0"/>
+              </svg>
+              <div class="timer-text-mini">
+                <span class="timer-time-mini" id="dashTimerDisplay">40:00</span>
+                <span class="timer-label-mini" id="dashTimerLabel">대기중</span>
+              </div>
+            </div>
+            <div class="timer-controls-mini">
+              <button class="btn btn-primary btn-start" id="dashBtnStart">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                  <polygon points="5 3 19 12 5 21 5 3"/>
+                </svg>
+                시작
+              </button>
+              <button class="btn btn-secondary btn-pause" id="dashBtnPause" style="display:none">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                  <rect x="6" y="4" width="4" height="16"/>
+                  <rect x="14" y="4" width="4" height="16"/>
+                </svg>
+                일시정지
+              </button>
+              <button class="btn btn-danger btn-reset" id="dashBtnReset">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="1 4 1 10 7 10"/>
+                  <path d="M3.51 15a9 9 0 102.13-9.36L1 10"/>
+                </svg>
+                초기화
+              </button>
+            </div>
+          </div>
+          <div class="current-task-display" id="dashCurrentTask">
+            <span class="current-task-label">현재 업무:</span>
+            <span class="current-task-name" id="dashCurrentTaskName">업무를 선택해주세요</span>
+          </div>
+        </div>
+
+        <!-- Calendar Widget -->
+        <div class="card calendar-widget">
+          <div class="card-header">
+            <h3 id="calendarMonth"></h3>
+            <div class="calendar-nav">
+              <button class="btn-icon" id="calPrev">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="15 18 9 12 15 6"/>
+                </svg>
+              </button>
+              <button class="btn-icon" id="calNext">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="9 18 15 12 9 6"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div class="calendar-grid">
+            <div class="calendar-header-row">
+              <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
+            </div>
+            <div class="calendar-days" id="calendarDays"></div>
+          </div>
+        </div>
+
+        <!-- Today's Tasks -->
+        <div class="card tasks-today-widget">
+          <div class="card-header">
+            <h3>오늘의 업무</h3>
+            <button class="btn-link" data-page="tasks" onclick="navigateTo('tasks')">전체보기 →</button>
+          </div>
+          <div class="tasks-today-list" id="dashTaskList">
+            <div class="empty-state-mini">업무를 추가해주세요</div>
+          </div>
+        </div>
+
+        <!-- Daily Plan / Cycle Progress -->
+        <div class="card daily-plan-widget">
+          <div class="card-header">
+            <h3>일일 계획</h3>
+            <span class="plan-progress" id="planProgress">0/0 사이클</span>
+          </div>
+          <div class="cycle-timeline" id="cycleTimeline">
+            <div class="empty-state-mini">타이머를 시작하면 사이클이 기록됩니다</div>
+          </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="card recent-activity-widget">
+          <div class="card-header">
+            <h3>최근 활동</h3>
+          </div>
+          <div class="activity-list" id="activityList">
+            <div class="empty-state-mini">아직 활동 기록이 없습니다</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tasks Page -->
+    <section class="page" id="page-tasks">
+      <div class="page-header">
+        <h2>업무 관리</h2>
+        <button class="btn btn-primary" id="btnAddTask">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="5" x2="12" y2="19"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          업무 추가
+        </button>
+      </div>
+
+      <div class="task-filters">
+        <button class="filter-btn active" data-filter="all">전체</button>
+        <button class="filter-btn" data-filter="main">메인 업무</button>
+        <button class="filter-btn" data-filter="sub">서브 업무</button>
+        <button class="filter-btn" data-filter="completed">완료</button>
+      </div>
+
+      <div class="tasks-container">
+        <div class="task-section">
+          <h3 class="task-section-title">
+            <span class="dot main-dot"></span> 메인 업무
+            <span class="task-count" id="mainTaskCount">0</span>
+          </h3>
+          <div class="task-list" id="mainTaskList">
+            <div class="empty-state">메인 업무를 추가해주세요</div>
+          </div>
+        </div>
+        <div class="task-section">
+          <h3 class="task-section-title">
+            <span class="dot sub-dot"></span> 서브 업무
+            <span class="task-count" id="subTaskCount">0</span>
+          </h3>
+          <div class="task-list" id="subTaskList">
+            <div class="empty-state">서브 업무를 추가해주세요</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Timer Page -->
+    <section class="page" id="page-timer">
+      <div class="timer-page-content">
+        <div class="timer-main-display">
+          <div class="phase-indicator">
+            <div class="phase-step" data-phase="main" id="phaseMain">
+              <div class="phase-dot"></div>
+              <span>메인 업무</span>
+              <span class="phase-time">40분</span>
+            </div>
+            <div class="phase-connector"></div>
+            <div class="phase-step" data-phase="sub" id="phaseSub">
+              <div class="phase-dot"></div>
+              <span>서브 업무</span>
+              <span class="phase-time">10분</span>
+            </div>
+            <div class="phase-connector"></div>
+            <div class="phase-step" data-phase="break" id="phaseBreak">
+              <div class="phase-dot"></div>
+              <span>휴식</span>
+              <span class="phase-time">10분</span>
+            </div>
+          </div>
+
+          <div class="timer-circle-container">
+            <svg class="timer-ring-svg" viewBox="0 0 260 260">
+              <defs>
+                <linearGradient id="timerGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" style="stop-color:#7c5cfc"/>
+                  <stop offset="100%" style="stop-color:#c084fc"/>
+                </linearGradient>
+              </defs>
+              <circle class="timer-ring-bg" cx="130" cy="130" r="115"/>
+              <circle class="timer-ring-progress" id="timerRingProgress" cx="130" cy="130" r="115"
+                stroke-dasharray="722.57" stroke-dashoffset="0"/>
+            </svg>
+            <div class="timer-center-text">
+              <div class="timer-phase-label" id="timerPhaseLabel">대기중</div>
+              <div class="timer-countdown" id="timerCountdown">40:00</div>
+              <div class="timer-cycle-info" id="timerCycleInfo">사이클 #1</div>
+            </div>
+          </div>
+
+          <div class="timer-task-selector">
+            <label>현재 업무 선택:</label>
+            <select id="timerTaskSelect">
+              <option value="">-- 업무를 선택하세요 --</option>
+            </select>
+          </div>
+
+          <div class="timer-controls">
+            <button class="btn-timer btn-timer-start" id="btnTimerStart">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                <polygon points="5 3 19 12 5 21 5 3"/>
+              </svg>
+            </button>
+            <button class="btn-timer btn-timer-pause" id="btnTimerPause" style="display:none">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                <rect x="6" y="4" width="4" height="16"/>
+                <rect x="14" y="4" width="4" height="16"/>
+              </svg>
+            </button>
+            <button class="btn-timer btn-timer-skip" id="btnTimerSkip" title="다음 단계로 건너뛰기">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                <polygon points="5 4 15 12 5 20 5 4"/>
+                <line x1="19" y1="5" x2="19" y2="19" stroke="currentColor" stroke-width="2"/>
+              </svg>
+            </button>
+            <button class="btn-timer btn-timer-reset" id="btnTimerReset" title="초기화">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="1 4 1 10 7 10"/>
+                <path d="M3.51 15a9 9 0 102.13-9.36L1 10"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="timer-sidebar-info">
+          <div class="card">
+            <h3>현재 사이클</h3>
+            <div class="cycle-detail" id="cycleDetail">
+              <div class="cycle-item active">
+                <span class="cycle-phase">메인 업무</span>
+                <span class="cycle-duration">40:00</span>
+              </div>
+              <div class="cycle-item">
+                <span class="cycle-phase">서브 업무</span>
+                <span class="cycle-duration">10:00</span>
+              </div>
+              <div class="cycle-item">
+                <span class="cycle-phase">휴식</span>
+                <span class="cycle-duration">10:00</span>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <h3>오늘의 통계</h3>
+            <div class="timer-stats">
+              <div class="timer-stat">
+                <span class="timer-stat-label">완료 사이클</span>
+                <span class="timer-stat-value" id="timerStatCycles">0</span>
+              </div>
+              <div class="timer-stat">
+                <span class="timer-stat-label">집중 시간</span>
+                <span class="timer-stat-value" id="timerStatFocus">0분</span>
+              </div>
+              <div class="timer-stat">
+                <span class="timer-stat-label">완료 업무</span>
+                <span class="timer-stat-value" id="timerStatTasks">0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Timeline Page -->
+    <section class="page" id="page-timeline">
+      <div class="page-header">
+        <h2>타임라인</h2>
+        <div class="timeline-date" id="timelineDateDisplay"></div>
+      </div>
+      <div class="timeline-container" id="timelineContainer">
+        <div class="empty-state">타이머를 시작하면 타임라인이 기록됩니다</div>
+      </div>
+    </section>
+
+    <!-- Settings Page -->
+    <section class="page" id="page-settings">
+      <div class="page-header">
+        <h2>설정</h2>
+      </div>
+      <div class="settings-container">
+        <div class="card setting-group">
+          <h3>타이머 설정</h3>
+          <div class="setting-item">
+            <label>메인 업무 시간 (분)</label>
+            <input type="number" id="settingMainTime" value="40" min="1" max="120">
+          </div>
+          <div class="setting-item">
+            <label>서브 업무 시간 (분)</label>
+            <input type="number" id="settingSubTime" value="10" min="1" max="60">
+          </div>
+          <div class="setting-item">
+            <label>휴식 시간 (분)</label>
+            <input type="number" id="settingBreakTime" value="10" min="1" max="60">
+          </div>
+        </div>
+        <div class="card setting-group">
+          <h3>알림 설정</h3>
+          <div class="setting-item">
+            <label>소리 알림</label>
+            <label class="switch">
+              <input type="checkbox" id="settingSoundEnabled" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="setting-item">
+            <label>진동 알림</label>
+            <label class="switch">
+              <input type="checkbox" id="settingVibrationEnabled" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="setting-item">
+            <label>알림 볼륨</label>
+            <input type="range" id="settingVolume" min="0" max="100" value="70">
+            <span id="volumeValue">70%</span>
+          </div>
+        </div>
+        <div class="card setting-group">
+          <h3>사용자 설정</h3>
+          <div class="setting-item">
+            <label>이름</label>
+            <input type="text" id="settingUserName" value="User" placeholder="이름을 입력하세요">
+          </div>
+          <div class="setting-item">
+            <button class="btn btn-danger" id="btnClearData">모든 데이터 초기화</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Task Modal -->
+  <div class="modal-overlay" id="taskModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalTitle">업무 추가</h3>
+        <button class="btn-icon modal-close" id="modalClose">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>업무명</label>
+          <input type="text" id="taskName" placeholder="업무 이름을 입력하세요" maxlength="100">
+        </div>
+        <div class="form-group">
+          <label>업무 유형</label>
+          <div class="type-selector">
+            <button class="type-btn active" data-type="main" id="typeMain">
+              <span class="dot main-dot"></span> 메인 업무
+            </button>
+            <button class="type-btn" data-type="sub" id="typeSub">
+              <span class="dot sub-dot"></span> 서브 업무
+            </button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>중요도</label>
+          <div class="priority-selector">
+            <button class="priority-btn" data-priority="high">높음</button>
+            <button class="priority-btn active" data-priority="medium">보통</button>
+            <button class="priority-btn" data-priority="low">낮음</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>메모 (선택)</label>
+          <textarea id="taskNote" placeholder="메모를 입력하세요" rows="3"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="modalCancel">취소</button>
+        <button class="btn btn-primary" id="modalSave">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notification Toast -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Phase Transition Overlay -->
+  <div class="phase-overlay" id="phaseOverlay">
+    <div class="phase-overlay-content">
+      <div class="phase-overlay-icon" id="phaseOverlayIcon"></div>
+      <h2 id="phaseOverlayTitle"></h2>
+      <p id="phaseOverlayDesc"></p>
+      <button class="btn btn-primary" id="phaseOverlayBtn">확인</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
